@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  enterRestaurant,
   setTable,
   selectCartCount,
   selectCartTotal,
@@ -65,6 +66,24 @@ export default function MenuPage() {
   const isKiosk = !!table?.isKiosk;
 
   useEffect(() => { dispatch(loadCustomer()); }, [dispatch]);
+
+    // a new restaurant means a fresh cart (runs before anything of the old one is shown)
+  useEffect(() => {
+    dispatch(enterRestaurant(restaurantSlug));
+  }, [dispatch, restaurantSlug]);
+
+  // a customer account belongs to one restaurant: signed in at another one, so sign out here
+  useEffect(() => {
+    if (
+      currentCustomer?.restaurantId &&
+      restaurantId &&
+      String(currentCustomer.restaurantId) !== String(restaurantId)
+    ) {
+      dispatch(logoutCustomer());
+    }
+  }, [currentCustomer, restaurantId, dispatch]);
+
+  
 
   const startSession = useCallback(
     async (rId, tId) => {

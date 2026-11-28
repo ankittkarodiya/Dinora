@@ -121,7 +121,8 @@ const placeOrder = async (req, res) => {
     let customerId = null;
 
     if (!isKiosk) {
-      if (req.customer?._id) {
+      // if (req.customer?._id) {
+      if (req.customer?._id && String(req.customer.restaurantId) === String(restaurantId)) {
         customerId = req.customer._id;
       } else if (customerName?.trim() && customerPhone?.trim()) {
         const cleanPhone = customerPhone.trim().replace(/\D/g, "").slice(-10);
@@ -301,6 +302,17 @@ const cancelUnpaidOrder = async (req, res) => {
   }
 };
 
+
+// A customer token only counts inside the restaurant that customer belongs to
+const ownCustomerId = async (req, sessionId) => {
+  if (!req.customer?._id) return null;
+  const session = await Session.findById(sessionId).select("restaurantId");
+  return session && String(session.restaurantId) === String(req.customer.restaurantId)
+    ? req.customer._id
+    : null;
+};
+
+
 // ── GET /api/public/orders/session/:sessionId ─────────────────────
 // if customer logged in — show only their orders in this session
 // if not logged in — show all orders in session
@@ -309,10 +321,14 @@ const getSessionOrders = async (req, res) => {
     const { sessionId } = req.params;
     const query = { sessionId };
 
-    if (req.customer?._id) {
-      // logged in customer — only their orders
-      query.customerId = req.customer._id;
-    }
+    // if (req.customer?._id) {
+    //   // logged in customer — only their orders
+    //   query.customerId = req.customer._id;
+    // }
+
+    // new
+    const ownId = await ownCustomerId(req, sessionId);
+    if (ownId) query.customerId = ownId;
 
     const orders = await Order.find(query)
       .populate("tableId", "name")
@@ -331,9 +347,14 @@ const getReviewableItems = async (req, res) => {
       status: { $in: ["Served", "Completed"] },
     };
     // only show items from this customer's orders
-    if (req.customer?._id) {
-      query.customerId = req.customer._id;
-    }
+    // if (req.customer?._id) {
+    //   query.customerId = req.customer._id;
+    // }
+
+    // new
+    const ownId = await ownCustomerId(req, sessionId);
+    if (ownId) query.customerId = ownId;
+
     const orders = await Order.find(query);
     if (!orders.length) return res.json({ success: true, items: [] });
     const itemMap = {};

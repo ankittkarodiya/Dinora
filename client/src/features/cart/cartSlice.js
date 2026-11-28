@@ -14,6 +14,7 @@ const saveCart = (state) => {
       items: state.items,
       tableId: state.tableId,
       tableName: state.tableName,
+      restaurantSlug: state.restaurantSlug,
     }));
   } catch {}
 };
@@ -26,8 +27,19 @@ const cartSlice = createSlice({
     items: [],
     tableId: null,
     tableName: null,
+    restaurantSlug: null,
   },
   reducers: {
+    // A cart belongs to ONE restaurant: arriving at a different restaurant's menu starts empty
+    enterRestaurant: (state, action) => {
+      if (state.restaurantSlug !== action.payload) {
+        state.items = [];
+        state.tableId = null;
+        state.tableName = null;
+        state.restaurantSlug = action.payload;
+        saveCart(state);
+      }
+    },
     setTable: (state, action) => {
       state.tableId = action.payload.tableId;
       state.tableName = action.payload.tableName;
@@ -75,7 +87,7 @@ const cartSlice = createSlice({
   },
 });
 
-export const { setTable, addToCart, updateQty, removeFromCart, clearCart } =
+export const { enterRestaurant, setTable, addToCart, updateQty, removeFromCart, clearCart } =
   cartSlice.actions;
 
 export const selectCartItems = (state) => state.cart.items;
