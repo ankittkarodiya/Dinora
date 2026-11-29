@@ -29,7 +29,8 @@ const getOrders = async (req, res) => {
     { status: "Cancelled", cancellationReason: "Replaced by new order" },
   ],
 })
-  .populate("tableId", "name capacity")
+  // .populate("tableId", "name capacity")
+  .populate("tableId", "name isCounter isKioskTable")
   .populate("customerId", "username phone")
   .sort({ createdAt: -1 });
 
@@ -53,7 +54,8 @@ const acceptOrder = async (req, res) => {
     order.status = "Accepted";
     order.acceptedAt = new Date();
     await order.save();
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("sessionId", "status paymentMethod paymentStatus");
     await order.populate("customerId", "username phone");
 
@@ -78,7 +80,8 @@ const markSlipPrinted = async (req, res) => {
     order.slipPrintedAt = new Date();
     order.status = "Preparing";
     await order.save();
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("sessionId", "status paymentMethod paymentStatus");
     await order.populate("customerId", "username phone");
 
@@ -107,7 +110,8 @@ const acceptAndPrint = async (req, res) => {
     order.acceptedAt = order.acceptedAt || new Date();
     order.slipPrintedAt = new Date();
     await order.save();
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("sessionId", "status paymentMethod paymentStatus");
     await order.populate("customerId", "username phone");
 
@@ -155,7 +159,8 @@ const updateOrderStatus = async (req, res) => {
     }
 
     await order.save();
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("sessionId", "status paymentMethod paymentStatus");
     await order.populate("customerId", "username phone");
 
@@ -184,7 +189,8 @@ const cancelOrder = async (req, res) => {
     order.cancelledAt = new Date();
     order.cancellationReason = reason || "Cancelled by restaurant";
     await order.save();
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("customerId", "username phone");
 
     res.json({ success: true, order });
@@ -360,7 +366,8 @@ const createCounterOrder = async (req, res) => {
       visibleToKitchen: true,
     });
 
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("customerId", "username phone");
 
     res.status(201).json({ success: true, order });

@@ -53,6 +53,11 @@ export default function Orders() {
   const tokenLimit = restaurant?.tokenLimit ?? 100;
 
   const [statusFilter, setStatusFilter] = useState("all");
+
+  // both new for source filtering
+  const [sourceFilter, setSourceFilter] = useState("all"); // all | table | counter | kiosk
+  const sourceOf = (o) => (o.tableId?.isCounter ? "counter" : o.tableId?.isKioskTable ? "kiosk" : "table");
+
   const [dateMode, setDateMode] = useState("pick"); // "pick" | "all" — defaults to Today
   const [pickedDate, setPickedDate] = useState(getLocalDateString());
   const datePickerRef = useRef(null);
@@ -149,9 +154,11 @@ export default function Orders() {
   };
 
   const filtered = useMemo(
-    () => orders.filter((o) => (statusFilter === "all" || o.status === statusFilter) && isOrderInDateFilter(o)),
+    // () => orders.filter((o) => (statusFilter === "all" || o.status === statusFilter) && isOrderInDateFilter(o)),
+    () => orders.filter((o) => (statusFilter === "all" || o.status === statusFilter) && (sourceFilter === "all" || sourceOf(o) === sourceFilter) && isOrderInDateFilter(o)),
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [orders, statusFilter, dateMode, pickedDate],
+    [orders, statusFilter, dateMode, pickedDate, sourceFilter],
   );
 
   const periodRevenue = filtered
@@ -397,10 +404,39 @@ export default function Orders() {
         </button>
       </div>
 
+
+
+
+      {/* new for different sources filtering */}
+      {/* ── order source filter ── */}
+      <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+        {[
+          { v: "all", l: "All sources" },
+          { v: "table", l: "Table QR" },
+          { v: "counter", l: "Counter" },
+          { v: "kiosk", l: "Kiosk" },
+        ].map((o) => (
+          <button
+            key={o.v}
+            onClick={() => setSourceFilter(o.v)}
+            className={`shrink-0 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+              sourceFilter === o.v ? "bg-blue-700 text-white" : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-100"
+            }`}
+          >
+            {o.l}
+          </button>
+        ))}
+      </div>
+
+
+
+
+
       {/* ── status filter ── */}
       <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
         {statuses.map((f) => {
-          const n = f === "all" ? 0 : orders.filter((o) => o.status === f && isOrderInDateFilter(o)).length;
+          // const n = f === "all" ? 0 : orders.filter((o) => o.status === f && isOrderInDateFilter(o)).length;
+          const n = f === "all" ? 0 : orders.filter((o) => o.status === f && (sourceFilter === "all" || sourceOf(o) === sourceFilter) && isOrderInDateFilter(o)).length;
           return (
             <button
               key={f}

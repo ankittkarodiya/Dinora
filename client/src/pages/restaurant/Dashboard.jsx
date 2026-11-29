@@ -234,7 +234,8 @@ export default function Dashboard() {
           icon={<Hourglass className="w-5 h-5" />}
           label="Pending Orders"
           value={pendingOrders}
-          sub={`${preparingOrders} preparing`}
+          // sub={`${preparingOrders} preparing`}
+          sub="waiting to be accepted"
           tone="warn"
         />
       </div>
@@ -259,14 +260,16 @@ export default function Dashboard() {
           icon={<Armchair className="w-5 h-5" />}
           label="Tables Occupied"
           value={`${occupiedCount} / ${regularTables.length}`}
-          sub={regularTables.length - occupiedCount > 0 ? `${regularTables.length - occupiedCount} free` : "all busy"}
+          // sub={regularTables.length - occupiedCount > 0 ? `${regularTables.length - occupiedCount} free` : "all busy"}
+          sub={regularTables.length - occupiedCount > 0 ? `${regularTables.length - occupiedCount} with no live order` : "every table has a live order"}
           tone="info"
         />
         <StatCard
           icon={<Ticket className="w-5 h-5" />}
           label="Tokens In Use"
           value={liveTokenCount}
-          sub="live orders right now"
+          // sub="live orders right now"
+          sub="live table & kiosk orders (counter has none)"
           tone="accent"
         />
       </div>
@@ -311,11 +314,17 @@ export default function Dashboard() {
       <div className="rounded-2xl border border-gray-200 bg-white p-5">
         <h3 className="text-gray-900 font-bold text-base mb-4">Order Status Overview</h3>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
+          {/* {[
             { label: "Pending", count: pendingOrders, dot: "bg-amber-500" },
             { label: "In Kitchen", count: inKitchen, dot: "bg-blue-500" },
             { label: "Served", count: servedNow, dot: "bg-green-500" },
             { label: "Completed", count: todaysCompletedOrders, dot: "bg-gray-300", sub: "Today" },
+          ].map((s) => ( */}
+                    {[
+            { label: "Pending", count: pendingOrders, dot: "bg-amber-500", sub: "waiting to be accepted" },
+            { label: "In Kitchen", count: inKitchen, dot: "bg-blue-500", sub: "table & kiosk" },
+            { label: "Served", count: servedNow, dot: "bg-green-500", sub: "served, not closed yet" },
+            { label: "Completed", count: todaysCompletedOrders, dot: "bg-gray-300", sub: "today, incl. counter paid on the spot" },
           ].map((s) => (
             <div key={s.label} className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-center">
               <div className="text-gray-900 text-xl font-bold">{s.count}</div>
