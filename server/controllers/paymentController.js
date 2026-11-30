@@ -169,7 +169,8 @@ const verifyPayment = async (req, res) => {
     if (wasHidden) {
       try {
         const notifyOrder = await Order.findById(orderId)
-          .populate("tableId", "name capacity")
+          // .populate("tableId", "name capacity")
+          .populate("tableId", "name isCounter isKioskTable")
           .populate("customerId", "username phone");
         if (notifyOrder) {
 
@@ -226,7 +227,8 @@ const confirmCashPayment = async (req, res) => {
       await Session.findByIdAndUpdate(order.sessionId, { status: "completed", paymentStatus: "paid", paidAt: new Date() });
     }
 
-    await order.populate("tableId", "name");
+    // await order.populate("tableId", "name");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("customerId", "username phone");
 
     res.json({ success: true, order });

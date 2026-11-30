@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+// import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getMenuItemsApi } from "../../api/menuItemApi";
 import { getCategoriesApi } from "../../api/categoryApi";
@@ -9,7 +10,7 @@ import { useSubscription } from "../../hooks/useSubscription";
 import { useOrders } from "../../context/OrdersContext";
 
 // new
-import { adminPath } from "../../utils/authStorage";
+// import { adminPath } from "../../utils/authStorage";
 
 
 import {
@@ -22,20 +23,21 @@ import {
   Flame,
   Armchair,
   Ticket,
+  Timer,
   PackageX,
   Star,
   MessageSquare,
 } from "lucide-react";
 
-const STATUS_STYLE = {
-  Pending: "bg-amber-50 text-amber-600",
-  Accepted: "bg-blue-50 text-blue-600",
-  Preparing: "bg-blue-50 text-blue-600",
-  Ready: "bg-blue-50 text-blue-600",
-  Served: "bg-green-50 text-green-600",
-  Completed: "bg-gray-100 text-gray-600",
-  Cancelled: "bg-red-50 text-red-600",
-};
+// const STATUS_STYLE = {
+//   Pending: "bg-amber-50 text-amber-600",
+//   Accepted: "bg-blue-50 text-blue-600",
+//   Preparing: "bg-blue-50 text-blue-600",
+//   Ready: "bg-blue-50 text-blue-600",
+//   Served: "bg-green-50 text-green-600",
+//   Completed: "bg-gray-100 text-gray-600",
+//   Cancelled: "bg-red-50 text-red-600",
+// };
 
 const LIVE_STATUSES = ["Pending", "Accepted", "Preparing", "Ready", "Served"];
 
@@ -111,6 +113,14 @@ export default function Dashboard() {
 
   const loading = ordersLoading || menuItemsLoading || categoriesLoading || tablesLoading;
 
+  // new
+  // refresh the "minutes open" figures every 30 seconds
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setTick((x) => x + 1), 30000);
+    return () => clearInterval(t);
+  }, []);
+
   const isToday = (dateStr) => {
     const date = new Date(dateStr);
     const today = new Date();
@@ -164,12 +174,45 @@ export default function Dashboard() {
   // new
   const regularTables = tables.filter((t) => !t.isKioskTable);
 
-  const occupiedIds = new Set(
-    orders.filter((o) => LIVE_STATUSES.includes(o.status)).map((o) => o.tableId?._id || o.tableId),
-  );
-  const occupiedCount = regularTables.filter((t) => occupiedIds.has(t._id)).length;
 
-  const liveTokenCount = orders.filter((o) => o.tokenActive).length;
+  // new
+  const kioskTable = tables.find((t) => t.isKioskTable);
+
+  // ── floor view: which tables / order points have an order that isn't finished ──
+  const liveOrders = orders.filter((o) => LIVE_STATUSES.includes(o.status));
+  const liveByTable = {};
+  liveOrders.forEach((o) => {
+    const id = o.tableId?._id || o.tableId;
+    (liveByTable[id] = liveByTable[id] || []).push(o);
+  });
+  const occupiedCount = regularTables.filter((t) => liveByTable[t._id]).length;
+  const counterLive = liveOrders.filter((o) => o.tableId?.isCounter).length;
+  const kioskLive = liveOrders.filter((o) => o.tableId?.isKioskTable).length;
+  const sortedTables = [...regularTables].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+  // what stage a busy table is in, and how long its oldest live order has been open
+  const stageOf = (list) =>
+    list.some((o) => o.status === "Pending")
+      ? "Waiting to accept"
+      : list.some((o) => ["Accepted", "Preparing", "Ready"].includes(o.status))
+        ? "In kitchen"
+        : "Served";
+  const minutesOpen = (list) =>
+    Math.floor((Date.now() - Math.min(...list.map((o) => new Date(o.createdAt).getTime()))) / 60000);
+
+  // longest wait: the oldest order that is still waiting to be served
+  const waiting = orders.filter((o) => ["Pending", "Accepted", "Preparing", "Ready"].includes(o.status));
+  const longestWait = waiting.length ? minutesOpen(waiting) : 0;
+
+
+
+
+  // const occupiedIds = new Set(
+  //   orders.filter((o) => LIVE_STATUSES.includes(o.status)).map((o) => o.tableId?._id || o.tableId),
+  // );
+  // const occupiedCount = regularTables.filter((t) => occupiedIds.has(t._id)).length;
+
+  // const liveTokenCount = orders.filter((o) => o.tokenActive).length;
 
   const outOfStock = menuItems.filter((m) => m.isAvailable === false);
 
@@ -177,7 +220,7 @@ export default function Dashboard() {
   const servedNow = orders.filter((o) => o.status === "Served").length;
   const todaysCompletedOrders = orders.filter((o) => o.status === "Completed" && isToday(o.createdAt)).length;
 
-  const recentOrders = [...orders].slice(0, 5);
+  // const recentOrders = [...orders].slice(0, 5);
 
   // ── Pro-gated computations ──
   const overallAvg = reviews.length
@@ -264,14 +307,25 @@ export default function Dashboard() {
           sub={regularTables.length - occupiedCount > 0 ? `${regularTables.length - occupiedCount} with no live order` : "every table has a live order"}
           tone="info"
         />
-        <StatCard
+        {/* <StatCard
           icon={<Ticket className="w-5 h-5" />}
           label="Tokens In Use"
           value={liveTokenCount}
           // sub="live orders right now"
           sub="live table & kiosk orders (counter has none)"
           tone="accent"
+        /> */}
+
+        {/* new card for longest */}
+        <StatCard
+          icon={<Timer className="w-5 h-5" />}
+          label="Longest Wait"
+          value={waiting.length ? `${longestWait} min` : "—"}
+          sub={waiting.length ? `${waiting.length} order${waiting.length !== 1 ? "s" : ""} not served yet` : "nobody is waiting"}
+          tone={!waiting.length ? "ok" : longestWait >= 20 ? "danger" : longestWait >= 10 ? "warn" : "ok"}
         />
+          
+
       </div>
 
       {/* ── row 3: menu health + reviews ── */}
@@ -338,8 +392,13 @@ export default function Dashboard() {
         </div>
       </div>
 
+
+
+
+
+
       {/* ── recent orders ── */}
-      <div className="w-full rounded-2xl border border-gray-200 bg-white p-5">
+      {/* <div className="w-full rounded-2xl border border-gray-200 bg-white p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-gray-900 font-bold text-base">Recent Orders</h3>
           <Link
@@ -395,7 +454,73 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+      </div> */}
+
+
+
+
+
+
+      {/* new for table management */}
+            {/* ── tables & order points ── */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 className="text-gray-900 font-bold text-base">Tables & Order Points</h3>
+            <p className="text-gray-600 text-xs mt-0.5">
+              Busy means the table has an order that is not completed yet. {occupiedCount} of {regularTables.length} busy.
+            </p>
+          </div>
+          <div className="flex items-center gap-4 text-xs text-gray-600">
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-500" /> Free</span>
+            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-500" /> Busy</span>
+          </div>
+        </div>
+
+        {sortedTables.length === 0 ? (
+          <div className="text-center py-8 text-gray-600 text-sm">Add your tables in Tables & QR to see them here.</div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+            {sortedTables.map((t) => {
+              const live = liveByTable[t._id];
+              return (
+                <div
+                  key={t._id}
+                  className={`rounded-xl border p-3 ${live ? "border-amber-200 bg-amber-50" : "border-gray-200 bg-white"}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-gray-900 font-semibold text-sm truncate">{t.name}</span>
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${live ? "bg-amber-500" : "bg-green-500"}`} />
+                  </div>
+                  <div className="text-gray-600 text-xs mt-1">
+                    {live ? `${stageOf(live)} · ${minutesOpen(live)} min` : "Free"}
+                  </div>
+                  {live && live.length > 1 && <div className="text-gray-400 text-[10px] mt-0.5">{live.length} orders</div>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* places an order can come from without a table */}
+        <div className="mt-5 pt-4 border-t border-gray-200 grid grid-cols-2 gap-3 max-w-md">
+          {[{ name: "Counter", live: counterLive }, ...(kioskTable ? [{ name: "Self Kiosk", live: kioskLive }] : [])].map((p) => (
+            <div key={p.name} className="rounded-xl border border-gray-200 bg-gray-50 p-3">
+              <div className="text-gray-900 font-semibold text-sm">{p.name}</div>
+              <div className="text-gray-600 text-xs mt-1">
+                {p.live > 0 ? `${p.live} live order${p.live !== 1 ? "s" : ""}` : "No live orders"}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
+
+
+
+
+
+
+
     </div>
   );
 }

@@ -209,7 +209,8 @@ const placeOrder = async (req, res) => {
 
     // populate before emitting so admin's real-time listener gets
     // the exact same shape as getOrders() — ready to display immediately
-    await order.populate("tableId", "name capacity");
+    // await order.populate("tableId", "name capacity");
+    await order.populate("tableId", "name isCounter isKioskTable");
     await order.populate("customerId", "username phone");
 
     // ── notify admin (normal tables only) ─────────────────────────────

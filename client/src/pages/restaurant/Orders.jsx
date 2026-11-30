@@ -188,6 +188,7 @@ export default function Orders() {
       );
     };
     setStatusFilter(status);
+    setSourceFilter("all"); // the banner counts every source, so show every source
     if (list.every(isTodayOrder)) {
       setPickedDate(getLocalDateString());
       setDateMode("pick");
