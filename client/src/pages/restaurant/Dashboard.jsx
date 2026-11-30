@@ -27,6 +27,7 @@ import {
   PackageX,
   Star,
   MessageSquare,
+  Info,
 } from "lucide-react";
 
 // const STATUS_STYLE = {
@@ -49,9 +50,45 @@ const TONES = {
   danger: "bg-red-50 text-red-600",
 };
 
-function StatCard({ icon, label, value, sub, tone = "accent" }) {
+// function StatCard({ icon, label, value, sub, tone = "accent" }) {
+//   return (
+//     <div className="rounded-2xl border border-gray-200 bg-white p-4">
+//       <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${TONES[tone]}`}>
+//         {icon}
+//       </div>
+//       <div className="text-gray-900 font-bold text-md leading-tight wrap-break-word">{value}</div>
+//       <div className="text-gray-600 text-sm mt-0.5">{label}</div>
+//       {sub && <div className="text-gray-400 text-xs mt-1">{sub}</div>}
+//     </div>
+//   );
+// }
+
+// new
+function StatCard({ icon, label, value, sub, tone = "accent", info }) {
+  const [open, setOpen] = useState(false); // tap the "i" on a phone
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-4">
+    <div className="relative rounded-2xl border border-gray-200 bg-white p-4">
+      {info && (
+        <>
+          <button
+            type="button"
+            aria-label={`What is ${label}?`}
+            onClick={() => setOpen((o) => !o)}
+            onBlur={() => setOpen(false)}
+            className="peer absolute top-3 right-3 w-6 h-6 flex items-center justify-center rounded-full text-gray-600 hover:text-gray-600 transition-colors cursor-pointer"
+          >
+            <Info className="w-4 h-4" />
+          </button>
+          <div
+            className={`pointer-events-none absolute top-10 right-3 z-20 w-56 rounded-md bg-gray-900 text-white text-xs leading-snug px-3 py-2 shadow-lg ${
+              // open ? "block" : "hidden peer-hover:block"
+              open ? "block" : "hidden"
+            }`}
+          >
+            {info}
+          </div>
+        </>
+      )}
       <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${TONES[tone]}`}>
         {icon}
       </div>
@@ -323,6 +360,7 @@ export default function Dashboard() {
           value={waiting.length ? `${longestWait} min` : "—"}
           sub={waiting.length ? `${waiting.length} order${waiting.length !== 1 ? "s" : ""} not served yet` : "nobody is waiting"}
           tone={!waiting.length ? "ok" : longestWait >= 20 ? "danger" : longestWait >= 10 ? "warn" : "ok"}
+          info="How long the oldest order that has not been served yet has been waiting, counted from the moment it was placed. It turns yellow after 10 minutes and red after 20. Orders that are already served or completed are not counted."
         />
           
 
@@ -462,8 +500,11 @@ export default function Dashboard() {
 
 
       {/* new for table management */}
-            {/* ── tables & order points ── */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5">
+      {/* ── tables & order points ── */}
+      {isPro && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-5">
+          {/* ...panel ka poora andar ka code waise hi... */}
+          {/* <div className="rounded-2xl border border-gray-200 bg-white p-5"> */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-gray-900 font-bold text-base">Tables & Order Points</h3>
@@ -513,7 +554,10 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-      </div>
+      {/* </div> */}
+        </div>
+      )}
+      
 
 
 

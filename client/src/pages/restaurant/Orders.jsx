@@ -15,6 +15,8 @@ import toast from "react-hot-toast";
 import { useOrders } from "../../context/OrdersContext";
 import { RefreshCw, TriangleAlert } from "lucide-react";
 
+import { useSubscription } from "../../hooks/useSubscription";
+
 // Local-date helper: toISOString() reports the date in UTC, which for IST
 // (UTC+5:30) is still "yesterday" for the first 5.5 hours after midnight.
 const getLocalDateString = (date = new Date()) => {
@@ -56,6 +58,9 @@ export default function Orders() {
 
   // both new for source filtering
   const [sourceFilter, setSourceFilter] = useState("all"); // all | table | counter | kiosk
+
+  const { isPro } = useSubscription(); // the Kiosk filter only exists on Prime
+
   const sourceOf = (o) => (o.tableId?.isCounter ? "counter" : o.tableId?.isKioskTable ? "kiosk" : "table");
 
   const [dateMode, setDateMode] = useState("pick"); // "pick" | "all" — defaults to Today
@@ -415,7 +420,8 @@ export default function Orders() {
           { v: "all", l: "All sources" },
           { v: "table", l: "Table QR" },
           { v: "counter", l: "Counter" },
-          { v: "kiosk", l: "Kiosk" },
+          // { v: "kiosk", l: "Kiosk" },
+          ...(isPro ? [{ v: "kiosk", l: "Kiosk" }] : []), // self-order kiosk is a Prime feature
         ].map((o) => (
           <button
             key={o.v}
