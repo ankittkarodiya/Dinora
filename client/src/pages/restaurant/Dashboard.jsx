@@ -560,10 +560,6 @@ export default function Dashboard() {
       )} */}
 
 
-      {/* {isPro && (
-  <TableManagement tables={regularTables} orders={orders} hasKiosk={!!kioskTable} />
-)} */}
-
       {isPro && <TableManagement tables={tables} orders={orders} />}
       
 
