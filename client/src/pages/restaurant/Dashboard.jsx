@@ -11,6 +11,7 @@ import { useOrders } from "../../context/OrdersContext";
 
 // new
 // import { adminPath } from "../../utils/authStorage";
+import TableManagement from "../../components/dashboard/TableManagement";
 
 
 import {
@@ -501,10 +502,10 @@ export default function Dashboard() {
 
       {/* new for table management */}
       {/* ── tables & order points ── */}
-      {isPro && (
+      {/* {isPro && (
         <div className="rounded-2xl border border-gray-200 bg-white p-5">
-          {/* ...panel ka poora andar ka code waise hi... */}
-          {/* <div className="rounded-2xl border border-gray-200 bg-white p-5"> */}
+          {/* ...panel ka poora andar ka code waise hi... 
+          {/* <div className="rounded-2xl border border-gray-200 bg-white p-5"> 
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h3 className="text-gray-900 font-bold text-base">Tables & Order Points</h3>
@@ -543,7 +544,7 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* places an order can come from without a table */}
+        {/* places an order can come from without a table *
         <div className="mt-5 pt-4 border-t border-gray-200 grid grid-cols-2 gap-3 max-w-md">
           {[{ name: "Counter", live: counterLive }, ...(kioskTable ? [{ name: "Self Kiosk", live: kioskLive }] : [])].map((p) => (
             <div key={p.name} className="rounded-xl border border-gray-200 bg-gray-50 p-3">
@@ -554,9 +555,16 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-      {/* </div> */}
+      {/* </div> *
         </div>
-      )}
+      )} */}
+
+
+      {/* {isPro && (
+  <TableManagement tables={regularTables} orders={orders} hasKiosk={!!kioskTable} />
+)} */}
+
+      {isPro && <TableManagement tables={tables} orders={orders} />}
       
 
 
