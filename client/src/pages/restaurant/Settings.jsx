@@ -31,6 +31,9 @@ import { subscribePushApi, unsubscribePushApi } from "../../api/pushApi";
 // new for plans
 import { PLAN_NAMES, PLAN_FEATURES } from "../../config/plans"
 
+// new for print settings
+// import PrinterSettings from "../../components/admin/PrinterSettings";
+
 
 const PLANS = [
   {
@@ -693,6 +696,15 @@ export default function Settings() {
               </div>
             </form>
           </div>
+
+
+
+          {/* new for print settings */}
+          {/* <PrinterSettings /> */}
+
+
+
+          
 
 
           {/* Notifications */}

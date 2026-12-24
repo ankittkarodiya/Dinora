@@ -9,6 +9,11 @@ import { createCounterOrderApi } from "../../api/orderApi";
 import { useOrders } from "../../context/OrdersContext";
 import KitchenSlip from "../../components/admin/KitchenSlip";
 
+// new for print settings
+// import { loadPrintSettings } from "../../utils/printSettings";
+
+
+
 // const PAYMENT_OPTIONS = [
 //   { value: "cash", label: "Cash" },
 //   { value: "online", label: "UPI / Card" },
@@ -491,6 +496,9 @@ export default function CounterOrder() {
           onPrinted={() => {}}
           hideNote
           closeLabel="Done"
+
+          // new
+          // autoPrint={loadPrintSettings().autoPrintCounter}
         />
       )}
     </div>
