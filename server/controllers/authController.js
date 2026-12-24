@@ -13,7 +13,8 @@ const generateToken = (id, role) => {
 
 const registerUser = async (req, res) => {
   try {
-    const { username, email, password, role } = req.body;
+    // const { username, email, password, role } = req.body;
+    const { username, email, password } = req.body;
     if (!username || !email || !password) {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
@@ -46,7 +47,13 @@ const registerUser = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const newUser = new User({ username, email, password: hashedPassword, role });
+    const newUser = new User({
+      username,
+      email,
+      password: hashedPassword,
+      // role 
+      role: "restaurant_admin",
+    });
     await newUser.save();
 
     const token = jwt.sign(
