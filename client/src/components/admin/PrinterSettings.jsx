@@ -38,7 +38,7 @@ function Toggle({ on, onChange, label, hint }) {
         {hint && <span className="block text-xs text-gray-600 mt-0.5">{hint}</span>}
       </span>
       <span className={`relative w-10 h-6 rounded-full shrink-0 transition-colors ${on ? "bg-blue-700" : "bg-gray-300"}`}>
-        <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? "left-[18px]" : "left-0.5"}`} />
+        <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${on ? "left-4.5" : "left-0.5"}`} />
       </span>
     </button>
   );
